@@ -14,7 +14,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.restore_state import RestoreEntity
 
@@ -215,8 +215,11 @@ class PeriodEnergySensor(SensorEntity, RestoreEntity):
 	@callback
 	def _handle_registry_updated(self, event) -> None:
 		if event.data.get("action") in ("create", "update"):
+			previous = self._source_sensor
 			self._async_track_main_sensor()
 			self._anchor_to_main_sensor()
+			if self._source_sensor != previous:
+				self.safe_write_ha_state()
 
 	async def _async_catch_up_missed_reset(self) -> None:
 		last_reset = dt_util.parse_datetime(self._last_reset) if isinstance(self._last_reset, str) else None
@@ -317,9 +320,13 @@ class PeriodEnergySensor(SensorEntity, RestoreEntity):
 	@property
 	def extra_state_attributes(self):
 		"""Return the state attributes."""
-		return {
-			"last_reset": self._last_reset
-		}
+		attrs = {"last_reset": self._last_reset}
+		# Like utility_meter: names the meter this total is cut from, so the
+		# Energy settings page (2026.12+) doesn't offer it as an unconfigured
+		# meter once that one is on the dashboard.
+		if self._source_sensor:
+			attrs["source"] = self._source_sensor
+		return attrs
 
 	def safe_write_ha_state(self):
 		"""Safely write HA state with error handling and unit verification."""

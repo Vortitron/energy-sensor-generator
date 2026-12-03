@@ -77,15 +77,21 @@ Moving a built-in source to another power sensor points a helper this integratio
 
 A built-in **constant load** publishes a power sensor (rated watts while the switch is on, 0 when off), and an Integral helper turns that into kWh. The Energy dashboard can then show the load's live power as well.
 
-**Protected** uses this integration's own calculation (below). Choose it for a power sensor that sometimes reports impossible values, or a meter that drops out, where you want the spike cap, gap filling from the meter's counter, and a total that never goes backwards. The Energy dashboard does not recognise these sensors as its own, so pick the generated sensor yourself when adding the device.
+**Protected** uses this integration's own calculation (below). Choose it for a power sensor that sometimes reports impossible values, or a meter that drops out, where you want the spike cap, gap filling from the meter's counter, and a total that never goes backwards. The Energy dashboard does not recognise these sensors as its own, so pick the generated sensor yourself when adding the device, or add it from the list on the Energy settings page (below).
 
 Sources created before 0.2.0 keep the Protected calculation and their history.
+
+### On the Energy settings page
+
+From Home Assistant 2026.12, **Settings → Energy** lists the energy meters that are not on the dashboard yet, each with **Add** and **Dismiss**. The kWh totals this integration makes appear there: an Integral helper, a Protected source's total, and the synthetic grid total if you turned it on. Add a source's total from there, or dismiss it if you don't want it.
+
+Period totals don't appear once their source's total is on the dashboard. Like a utility meter, each one names that total in its `source` attribute, and Home Assistant leaves out meters derived from one it already uses. They are cut from the same energy, so adding them as well would count it twice.
 
 ### Upgrading from 0.0.x
 
 The first start after upgrading moves your existing selections into this layout automatically. Unique IDs and storage keys do not change, so totals and Energy dashboard history are kept. The old global period setting is applied to every migrated source.
 
-Then add the generated `*_energy` / `*_daily_energy` sensors under **Settings → Dashboards → Energy**.
+Then add the generated `*_energy` sensors to the Energy dashboard (**Settings → Energy**). Leave out the period totals (`*_daily_energy` and so on): they count the same energy again.
 
 ## How the Protected calculation works
 
