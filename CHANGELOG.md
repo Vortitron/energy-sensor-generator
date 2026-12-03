@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4
+
+For Home Assistant 2026.12.
+
+- **Period totals no longer clutter the new meter list.** Home Assistant 2026.12 lists energy meters that are not on the Energy dashboard yet under **Settings → Energy**. It offered every daily, weekly, monthly and annual total as a meter of its own, up to four per source. Each period total now names its source's kWh total in a `source` attribute, as a utility meter does, so Home Assistant leaves it out once that total is on the dashboard. The attribute follows the total if its entity ID is renamed.
+- **Protected totals can be added from that list.** A Protected source's total now appears there with an **Add** button, so you no longer have to find it yourself. The README explains what appears and why.
+- `DeviceInfo` is imported from `homeassistant.helpers.device_registry`, its own module, ahead of the device info changes in Home Assistant 2026.11 and 2026.12.
+
 ## 0.2.3
 
 From the HACS review.

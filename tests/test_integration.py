@@ -119,6 +119,7 @@ async def test_creates_main_and_period_sensors(hass: HomeAssistant) -> None:
 	assert _entity_id(hass, "plug_energy_2") is not None
 	assert _entity_id(hass, "plug_energy_2_daily_energy") is not None
 	assert _entity_id(hass, "kettle_weekly_energy") is None
+	assert hass.states.get("sensor.kitchen_kettle_daily_energy").attributes["source"] == "sensor.kitchen_kettle_energy"
 
 	# Entities belong to the subentry of their source
 	registry = er.async_get(hass)
@@ -152,6 +153,7 @@ async def test_period_sensor_follows_name_based_main_entity(hass: HomeAssistant)
 	# Renaming the main entity must not break tracking
 	er.async_get(hass).async_update_entity("sensor.kitchen_kettle_energy", new_entity_id="sensor.kettle_total")
 	await hass.async_block_till_done()
+	assert hass.states.get("sensor.kitchen_kettle_daily_energy").attributes["source"] == "sensor.kettle_total"
 	await hass.services.async_call(
 		DOMAIN, "adjust_energy",
 		{"entity_id": "sensor.kettle_total", "adjustment_kwh": 1.0},
@@ -458,6 +460,8 @@ async def test_add_power_sensor_subentry_flow(hass: HomeAssistant) -> None:
 	}
 	registry = er.async_get(hass)
 	assert registry.async_get(_entity_id(hass, "b_daily_energy")).config_subentry_id == subentry.subentry_id
+	# Names the meter it is cut from, so Energy settings don't offer it as a meter of its own
+	assert hass.states.get(_entity_id(hass, "b_daily_energy")).attributes["source"] == integral
 
 	# Nothing left to add
 	result = await hass.config_entries.subentries.async_init(
